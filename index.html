@@ -1,0 +1,929 @@
+<style>
+    :root {
+        --bg: #f3f5f9;
+        --card: #ffffff;
+        --text: #1f2430;
+        --muted: #6b7280;
+        --line: #e6e8ee;
+        --shadow: 0 10px 30px rgba(20, 30, 60, 0.06);
+        --shadow-soft: 0 2px 10px rgba(20, 30, 60, 0.06);
+        --accent: #2f6fb2;
+        --accent-soft: rgba(47, 111, 178, 0.14);
+        --danger: #b42318;
+        --radius: 12px;
+    }
+    body {
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+        margin: 0;
+        padding: 0;
+        background:
+            radial-gradient(900px 450px at 10% 0%, rgba(47, 111, 178, 0.10), transparent 55%),
+            radial-gradient(900px 450px at 90% 10%, rgba(110, 56, 178, 0.08), transparent 60%),
+            var(--bg);
+        color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    .app-shell {
+        min-height: 100vh;
+        padding: 22px 18px;
+    }
+    .topbar {
+        max-width: 1040px;
+        margin: 0 auto 14px auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    .brand .title {
+        font-size: 1.1em;
+        font-weight: 750;
+        letter-spacing: -0.01em;
+    }
+    .brand .subtitle {
+        font-size: 0.92em;
+        color: var(--muted);
+    }
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(6px);
+        box-shadow: var(--shadow-soft);
+        color: var(--muted);
+        font-size: 0.9em;
+        white-space: nowrap;
+    }
+    .date-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    .date-input {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 999px;
+        padding: 8px 10px;
+        font-size: 0.92em;
+        color: var(--text);
+        box-shadow: var(--shadow-soft);
+    }
+    .date-input:focus {
+        outline: none;
+        box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .toolbar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: flex-end;
+        margin-bottom: 10px;
+    }
+    .btn {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--text);
+        padding: 8px 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: var(--shadow-soft);
+        font-size: 0.92em;
+    }
+    .btn:hover {
+        border-color: #d7dbe6;
+        box-shadow: 0 6px 16px rgba(20, 30, 60, 0.08);
+        transform: translateY(-1px);
+    }
+    .btn:active {
+        transform: translateY(0px);
+    }
+    .btn.danger {
+        border-color: rgba(180, 35, 24, 0.25);
+        background: rgba(180, 35, 24, 0.06);
+        color: var(--danger);
+    }
+    .hint {
+        font-size: 0.85em;
+        color: var(--muted);
+        text-align: left;
+        margin-top: -4px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .save-state {
+        font-size: 0.85em;
+        color: var(--muted);
+        white-space: nowrap;
+    }
+    .container {
+        display: flex;
+        flex-direction: row;
+        height: calc(100vh - 22px - 14px - 44px);
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 18px;
+        gap: 36px;
+        border: 1px solid rgba(230, 232, 238, 0.8);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.55);
+        backdrop-filter: blur(10px);
+        box-shadow: var(--shadow);
+    }
+    .left-panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 340px;
+        max-width: 460px;
+        flex: 0 0 420px;
+        gap: 18px;
+    }
+    .todo-list-section {
+        margin-bottom: 0;
+    }
+    .todo-title {
+        font-size: 1.15em;
+        font-weight: 750;
+        margin-bottom: 8px;
+        text-align: left;
+        letter-spacing: -0.01em;
+    }
+    .todo-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-soft);
+        margin-bottom: 12px;
+        table-layout: fixed;
+        overflow: hidden;
+        border: 1px solid var(--line);
+    }
+    .todo-table td {
+        padding: 12px 12px;
+        border-bottom: 1px solid var(--line);
+        font-size: 1.0em;
+        word-break: break-word;
+    }
+    .editable {
+        outline: none;
+        min-height: 1.2em;
+        white-space: pre-wrap;
+        border-radius: 8px;
+    }
+    .editable:empty:before {
+        content: attr(data-placeholder);
+        color: #9a9a9a;
+    }
+    .editable:focus {
+        box-shadow: 0 0 0 3px var(--accent-soft);
+        background: rgba(47, 111, 178, 0.04);
+    }
+    .todo-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .todo-check {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--accent);
+        cursor: pointer;
+        flex: 0 0 auto;
+    }
+    .todo-text {
+        flex: 1 1 auto;
+        padding: 4px 6px;
+    }
+    .todo-row.completed .todo-text {
+        color: #7a8190;
+        text-decoration: line-through;
+    }
+    .todo-del {
+        flex: 0 0 auto;
+        border: none;
+        background: transparent;
+        color: rgba(180, 35, 24, 0.9);
+        cursor: pointer;
+        font-size: 1.05em;
+        padding: 2px 6px;
+        border-radius: 6px;
+    }
+    .todo-del:hover {
+        background: rgba(180, 35, 24, 0.08);
+    }
+    .todo-table tr:last-child td {
+        border-bottom: none;
+    }
+    .todo-table tr.dragging {
+        opacity: 0.6;
+    }
+    .todo-table tr.drag-over td {
+        box-shadow: inset 0 0 0 2px rgba(47, 111, 178, 0.25);
+        background: rgba(47, 111, 178, 0.03);
+    }
+    .brain-section {
+        width: 100%;
+    }
+    .brain-title {
+        font-size: 1.05em;
+        font-weight: 750;
+        margin-bottom: 8px;
+        letter-spacing: -0.01em;
+    }
+    .brain-table {
+        width: 100%;
+        min-width: 0;
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-soft);
+        padding: 14px;
+        margin-left: 0;
+        table-layout: fixed;
+        border: 1px solid var(--line);
+    }
+    .brain-table td {
+        padding: 0;
+        font-size: 1em;
+        color: #444;
+        word-break: break-word;
+    }
+    .brain-textarea {
+        width: 100%;
+        height: 350px;
+        resize: vertical;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 12px;
+        font-size: 0.98em;
+        line-height: 1.35;
+        outline: none;
+        background: rgba(255, 255, 255, 0.9);
+    }
+    .brain-textarea:focus {
+        border-color: rgba(47, 111, 178, 0.35);
+        box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .right-panel {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        padding-left: 6px;
+        overflow: auto;
+        min-width: 320px;
+    }
+    .plan-title {
+        font-size: 1.12em;
+        font-weight: 800;
+        margin-bottom: 10px;
+        text-align: left;
+        letter-spacing: -0.01em;
+    }
+    .time-plan-table {
+        width: 100%;
+        max-width: 520px;
+        border-collapse: collapse;
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-soft);
+        overflow: hidden;
+        border: 1px solid var(--line);
+    }
+    .time-plan-table td, .time-plan-table th {
+        border: 1px solid var(--line);
+        padding: 8px 10px;
+        font-size: 0.98em;
+        text-align: left;
+    }
+    .time-plan-table td.time {
+        width: 56px;
+        min-width: 56px;
+        max-width: 56px;
+        text-align: center;
+        background: rgba(47, 111, 178, 0.06);
+        color: var(--accent);
+        font-weight: 650;
+    }
+    .time-plan-table td.task {
+        width: auto;
+        min-width: 90px;
+        background: var(--card);
+    }
+    .time-plan-table td.task .editable {
+        padding: 4px 6px;
+    }
+    .time-plan-table tr.now td {
+        background: rgba(47, 111, 178, 0.07);
+    }
+    .time-plan-table tr.now td.time {
+        background: rgba(47, 111, 178, 0.16);
+        color: #1e4f86;
+    }
+    .time-plan-table tr.now td.task .editable:focus {
+        background: rgba(255, 255, 255, 0.8);
+    }
+    .time-plan-table .editable.dragging {
+        opacity: 0.7;
+    }
+    .time-plan-table .editable.time-drag-over {
+        box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .toolbar.sticky {
+        position: sticky;
+        top: 0;
+        background: rgba(243, 245, 249, 0.55);
+        backdrop-filter: blur(10px);
+        padding: 10px 0 10px 0;
+        width: 100%;
+        justify-content: flex-start;
+        z-index: 2;
+    }
+
+    @media (max-width: 980px) {
+        .container {
+            flex-direction: column;
+            height: auto;
+        }
+        .left-panel, .right-panel {
+            max-width: none;
+            flex: 1 1 auto;
+            min-width: 0;
+            padding-left: 0;
+        }
+        .time-plan-table {
+            max-width: none;
+        }
+        .toolbar.sticky {
+            justify-content: space-between;
+        }
+    }
+    @media (max-width: 520px) {
+        .app-shell { padding: 16px 12px; }
+        .container { padding: 14px; gap: 18px; }
+        .btn { padding: 9px 10px; }
+        .hint { flex-direction: column; align-items: flex-start; }
+        .date-controls { justify-content: flex-start; }
+    }
+</style>
+
+<div class="app-shell">
+    <div class="topbar">
+        <div class="brand">
+            <div class="title">Daily Planner</div>
+            <div class="subtitle" id="todayText">오늘의 기록</div>
+        </div>
+        <div class="date-controls">
+            <button class="btn" id="prevDayBtn" type="button" aria-label="이전 날짜">←</button>
+            <input class="date-input" id="datePicker" type="date" aria-label="날짜 선택">
+            <button class="btn" id="nextDayBtn" type="button" aria-label="다음 날짜">→</button>
+            <button class="btn" id="todayBtn" type="button">오늘</button>
+            <button class="btn danger" id="resetBtn" type="button">이 날짜 기록 초기화</button>
+            <div class="save-state" id="saveState">저장됨</div>
+            <div class="pill" id="quickTip">드래그로 정렬 · Enter로 추가 · 자동 저장</div>
+        </div>
+    </div>
+
+    <div class="container">
+    <!-- 좌측 패널: TO DO LIST + BRAIN DUMP -->
+    <div class="left-panel">
+        <!-- TO DO LIST 영역 -->
+        <div class="todo-list-section">
+            <div class="todo-title">TO DO</div>
+            <table class="todo-table" id="todoTable">
+                <tbody id="todoTbody">
+                    <tr>
+                        <td>
+                            <div class="todo-row">
+                                <input class="todo-check" type="checkbox" aria-label="완료 표시">
+                                <div class="editable todo-text" contenteditable="true" data-section="todo" data-placeholder="할 일을 입력하세요"></div>
+                                <button class="todo-del" type="button" aria-label="할 일 삭제" title="삭제">×</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="todo-row">
+                                <input class="todo-check" type="checkbox" aria-label="완료 표시">
+                                <div class="editable todo-text" contenteditable="true" data-section="todo" data-placeholder="할 일을 입력하세요"></div>
+                                <button class="todo-del" type="button" aria-label="할 일 삭제" title="삭제">×</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="todo-row">
+                                <input class="todo-check" type="checkbox" aria-label="완료 표시">
+                                <div class="editable todo-text" contenteditable="true" data-section="todo" data-placeholder="할 일을 입력하세요"></div>
+                                <button class="todo-del" type="button" aria-label="할 일 삭제" title="삭제">×</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <button class="btn" id="addTodoBtn" type="button">할 일 추가</button>
+        </div>
+        <!-- BRAIN DUMP 영역 -->
+        <div class="brain-section">
+            <div class="brain-title">BRAIN DUMP</div>
+            <table class="brain-table">
+                <tr>
+                    <td style="height:74px;">
+                        <textarea class="brain-textarea" id="brainDump" placeholder="떠오르는 생각/할 일을 자유롭게 적어보세요."></textarea>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <!-- 우측 패널: TIME PLAN -->
+    <div class="right-panel">
+        <div class="plan-title">TIME PLAN</div>
+        <div class="hint">
+            <div>입력하면 자동으로 이 날짜의 플래너가 저장됩니다 (이 브라우저에 저장).</div>
+        </div>
+        <table class="time-plan-table">
+            <tbody>
+                <tr>
+                    <td class="time">5</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="0" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">6</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="1" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">7</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="2" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">8</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="3" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">9</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="4" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">10</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="5" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">11</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="6" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">12</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="7" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">1</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="8" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">2</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="9" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">3</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="10" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">4</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="11" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">5</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="12" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">6</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="13" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">7</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="14" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">8</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="15" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">9</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="16" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">10</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="17" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">11</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="18" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">12</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="19" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">1</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="20" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+                <tr>
+                    <td class="time">2</td>
+                    <td class="task"><div class="editable" contenteditable="true" data-section="time" data-row="21" data-placeholder="할 일을 입력하세요"></div></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+
+<script>
+    (function () {
+        const STORAGE_KEY_PREFIX = "jha_planner_v2:";
+        const LEGACY_KEY = "jha_planner_v1";
+
+        const todoTbody = document.getElementById("todoTbody");
+        const addTodoBtn = document.getElementById("addTodoBtn");
+        const brainDump = document.getElementById("brainDump");
+        const resetBtn = document.getElementById("resetBtn");
+        const saveState = document.getElementById("saveState");
+        const todayText = document.getElementById("todayText");
+        const datePicker = document.getElementById("datePicker");
+        const prevDayBtn = document.getElementById("prevDayBtn");
+        const nextDayBtn = document.getElementById("nextDayBtn");
+        const todayBtn = document.getElementById("todayBtn");
+
+        let saveTimer = null;
+        let activeDate = null; // YYYY-MM-DD
+
+        function pad2(n) { return String(n).padStart(2, "0"); }
+        function toYmd(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+        function fromYmd(ymd) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+            if (!m) return null;
+            const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+            if (Number.isNaN(d.getTime())) return null;
+            return d;
+        }
+        function addDays(ymd, delta) {
+            const d = fromYmd(ymd);
+            if (!d) return toYmd(new Date());
+            d.setDate(d.getDate() + delta);
+            return toYmd(d);
+        }
+        function storageKeyFor(ymd) { return `${STORAGE_KEY_PREFIX}${ymd}`; }
+        function debounceSave() {
+            if (saveTimer) window.clearTimeout(saveTimer);
+            setSaveState("저장중…");
+            saveTimer = window.setTimeout(saveNow, 250);
+        }
+
+        function getText(el) {
+            return (el?.textContent || "").replace(/\u00A0/g, " ").trimEnd();
+        }
+
+        function serialize() {
+            const todos = Array.from(todoTbody.querySelectorAll("tr")).map((tr) => {
+                const textEl = tr.querySelector(".todo-text");
+                const checkEl = tr.querySelector(".todo-check");
+                const text = getText(textEl);
+                const done = Boolean(checkEl && checkEl.checked);
+                return { text, done };
+            }).filter(item => item.text.trim().length > 0 || item.done);
+            const timeRows = Array.from(document.querySelectorAll('[data-section="time"]')).map(getText);
+            return {
+                v: 2,
+                updatedAt: new Date().toISOString(),
+                date: activeDate,
+                todo: todos,
+                brain: brainDump.value || "",
+                time: timeRows
+            };
+        }
+
+        function setSaveState(text) {
+            if (!saveState) return;
+            saveState.textContent = text;
+        }
+
+        function saveNow() {
+            try {
+                const data = serialize();
+                localStorage.setItem(storageKeyFor(activeDate), JSON.stringify(data));
+                setSaveState("저장됨");
+            } catch (e) {
+                // ignore storage errors (quota/private mode)
+            }
+        }
+
+        function loadSavedForDate(ymd) {
+            try {
+                const raw = localStorage.getItem(storageKeyFor(ymd));
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || (parsed.v !== 2 && parsed.v !== 1)) return null;
+                return parsed;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function createTodoRow(text = "", done = false) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>
+                    <div class="todo-row">
+                        <input class="todo-check" type="checkbox" aria-label="완료 표시">
+                        <div class="editable todo-text" contenteditable="true" data-section="todo" data-placeholder="할 일을 입력하세요"></div>
+                        <button class="todo-del" type="button" aria-label="할 일 삭제" title="삭제">×</button>
+                    </div>
+                </td>
+            `.trim();
+            const editable = tr.querySelector(".todo-text");
+            const checkbox = tr.querySelector(".todo-check");
+            editable.textContent = text;
+            checkbox.checked = Boolean(done);
+            syncTodoRowUI(tr);
+            return tr;
+        }
+
+        function syncTodoRowUI(tr) {
+            const row = tr.querySelector(".todo-row");
+            const checkbox = tr.querySelector(".todo-check");
+            if (!row || !checkbox) return;
+            if (checkbox.checked) row.classList.add("completed");
+            else row.classList.remove("completed");
+        }
+
+        function render(data) {
+            if (!data) return;
+
+            // todos
+            todoTbody.innerHTML = "";
+            const todos = Array.isArray(data.todo) ? data.todo : [];
+            if (todos.length === 0) {
+                todoTbody.appendChild(createTodoRow("", false));
+                todoTbody.appendChild(createTodoRow("", false));
+                todoTbody.appendChild(createTodoRow("", false));
+            } else {
+                todos.forEach(t => {
+                    if (typeof t === "string") {
+                        todoTbody.appendChild(createTodoRow(t, false));
+                    } else {
+                        todoTbody.appendChild(createTodoRow(typeof t.text === "string" ? t.text : "", Boolean(t.done)));
+                    }
+                });
+            }
+
+            // brain
+            brainDump.value = typeof data.brain === "string" ? data.brain : "";
+
+            // time plan
+            const timeEdits = Array.from(document.querySelectorAll('[data-section="time"]'));
+            const time = Array.isArray(data.time) ? data.time : [];
+            timeEdits.forEach((el, idx) => {
+                el.textContent = typeof time[idx] === "string" ? time[idx] : "";
+            });
+        }
+
+        function renderBlank() {
+            render({ v: 2, date: activeDate, todo: ["", "", ""], brain: "", time: [] });
+        }
+
+        function migrateLegacyToTodayIfNeeded(todayYmd) {
+            try {
+                const existing = localStorage.getItem(storageKeyFor(todayYmd));
+                if (existing) return;
+                const legacy = localStorage.getItem(LEGACY_KEY);
+                if (!legacy) return;
+                const parsed = JSON.parse(legacy);
+                if (!parsed) return;
+                const migrated = {
+                    v: 2,
+                    date: todayYmd,
+                    updatedAt: new Date().toISOString(),
+                    todo: Array.isArray(parsed.todo)
+                        ? parsed.todo.map((t) => (typeof t === "string" ? ({ text: t, done: false }) : t))
+                        : [],
+                    brain: typeof parsed.brain === "string" ? parsed.brain : "",
+                    time: Array.isArray(parsed.time) ? parsed.time : []
+                };
+                localStorage.setItem(storageKeyFor(todayYmd), JSON.stringify(migrated));
+            } catch (e) {}
+        }
+
+        // Drag & drop for TODO ordering
+        let draggingTr = null;
+        function enableDragForRow(tr) {
+            tr.setAttribute("draggable", "true");
+            tr.addEventListener("dragstart", (e) => {
+                draggingTr = tr;
+                tr.classList.add("dragging");
+                try { e.dataTransfer.effectAllowed = "move"; } catch (err) {}
+            });
+            tr.addEventListener("dragend", () => {
+                tr.classList.remove("dragging");
+                Array.from(todoTbody.querySelectorAll("tr")).forEach(r => r.classList.remove("drag-over"));
+                draggingTr = null;
+                debounceSave();
+            });
+            tr.addEventListener("dragover", (e) => {
+                if (!draggingTr || draggingTr === tr) return;
+                e.preventDefault();
+                tr.classList.add("drag-over");
+                try { e.dataTransfer.dropEffect = "move"; } catch (err) {}
+            });
+            tr.addEventListener("dragleave", () => tr.classList.remove("drag-over"));
+            tr.addEventListener("drop", (e) => {
+                if (!draggingTr || draggingTr === tr) return;
+                e.preventDefault();
+                tr.classList.remove("drag-over");
+                const rect = tr.getBoundingClientRect();
+                const before = (e.clientY - rect.top) < rect.height / 2;
+                if (before) todoTbody.insertBefore(draggingTr, tr);
+                else todoTbody.insertBefore(draggingTr, tr.nextSibling);
+            });
+        }
+
+        function setActiveDate(ymd) {
+            activeDate = ymd;
+            if (datePicker) datePicker.value = ymd;
+
+            try {
+                const fmt = new Intl.DateTimeFormat("ko-KR", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+                const d = fromYmd(ymd);
+                if (todayText && d) todayText.textContent = fmt.format(d);
+            } catch (e) {
+                if (todayText) todayText.textContent = ymd;
+            }
+
+            const saved = loadSavedForDate(ymd);
+            if (saved) render(saved);
+            else renderBlank();
+            saveNow();
+
+            Array.from(todoTbody.querySelectorAll("tr")).forEach(enableDragForRow);
+            Array.from(document.querySelectorAll('[data-section="time"]')).forEach(enableDragForTimeCell);
+        }
+
+        function updateNowHighlight() {
+            const rows = Array.from(document.querySelectorAll(".time-plan-table tbody tr"));
+            rows.forEach(r => r.classList.remove("now"));
+
+            const h = new Date().getHours(); // 0..23
+            let idx = -1;
+            if (h >= 5 && h <= 23) idx = h - 5; // 5->0 ... 23->18
+            else if (h === 0) idx = 19; // 12 (밤 12시)
+            else if (h === 1) idx = 20;
+            else if (h === 2) idx = 21;
+
+            if (idx >= 0 && idx < rows.length) rows[idx].classList.add("now");
+        }
+
+        // Drag & drop for TIME PLAN (swap tasks between time slots)
+        let draggingTimeEl = null;
+        function enableDragForTimeCell(el) {
+            if (!el) return;
+            el.setAttribute("draggable", "true");
+            el.addEventListener("dragstart", (e) => {
+                draggingTimeEl = el;
+                el.classList.add("dragging");
+                try { e.dataTransfer.effectAllowed = "move"; } catch (err) {}
+            });
+            el.addEventListener("dragend", () => {
+                el.classList.remove("dragging");
+                document.querySelectorAll(".time-plan-table .time-drag-over").forEach(node => node.classList.remove("time-drag-over"));
+                draggingTimeEl = null;
+            });
+            el.addEventListener("dragover", (e) => {
+                if (!draggingTimeEl || draggingTimeEl === el) return;
+                e.preventDefault();
+                el.classList.add("time-drag-over");
+                try { e.dataTransfer.dropEffect = "move"; } catch (err) {}
+            });
+            el.addEventListener("dragleave", () => {
+                el.classList.remove("time-drag-over");
+            });
+            el.addEventListener("drop", (e) => {
+                if (!draggingTimeEl || draggingTimeEl === el) return;
+                e.preventDefault();
+                el.classList.remove("time-drag-over");
+                // swap contents between draggingTimeEl and el
+                const a = draggingTimeEl.textContent;
+                const b = el.textContent;
+                draggingTimeEl.textContent = b;
+                el.textContent = a;
+                debounceSave();
+            });
+        }
+
+        // events
+        document.addEventListener("input", (e) => {
+            const t = e.target;
+            if (t && (t.matches(".todo-text") || t.matches('[data-section="time"]') || t === brainDump)) {
+                debounceSave();
+            }
+        });
+
+        document.addEventListener("change", (e) => {
+            const t = e.target;
+            if (t && t.matches(".todo-check")) {
+                const tr = t.closest("tr");
+                if (tr) syncTodoRowUI(tr);
+                debounceSave();
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            const t = e.target;
+            if (!(t instanceof HTMLElement)) return;
+
+            // Enter on todo: create next row
+            if (t.matches(".todo-text") && e.key === "Enter") {
+                e.preventDefault();
+                const currentTr = t.closest("tr");
+                const newRow = createTodoRow("");
+                if (currentTr && currentTr.parentElement === todoTbody) {
+                    currentTr.insertAdjacentElement("afterend", newRow);
+                } else {
+                    todoTbody.appendChild(newRow);
+                }
+                enableDragForRow(newRow);
+                newRow.querySelector(".todo-text")?.focus();
+                debounceSave();
+            }
+        });
+
+        todoTbody.addEventListener("click", (e) => {
+            const btn = e.target.closest(".todo-del");
+            if (!btn) return;
+            const tr = btn.closest("tr");
+            if (!tr) return;
+            tr.remove();
+            if (todoTbody.querySelectorAll("tr").length === 0) {
+                todoTbody.appendChild(createTodoRow(""));
+                todoTbody.appendChild(createTodoRow(""));
+                todoTbody.appendChild(createTodoRow(""));
+            }
+            debounceSave();
+        });
+
+        addTodoBtn.addEventListener("click", () => {
+            const row = createTodoRow("");
+            todoTbody.appendChild(row);
+            enableDragForRow(row);
+            row.querySelector(".todo-text")?.focus();
+            debounceSave();
+        });
+
+        resetBtn.addEventListener("click", () => {
+            const ok = window.confirm("저장된 기록을 모두 초기화할까요? (이 브라우저에 저장된 내용이 삭제됩니다)");
+            if (!ok) return;
+            try {
+                localStorage.removeItem(storageKeyFor(activeDate));
+            } catch (e) {}
+            // reset UI to blank
+            renderBlank();
+            saveNow();
+        });
+
+        // init
+        const todayYmd = toYmd(new Date());
+        migrateLegacyToTodayIfNeeded(todayYmd);
+        setActiveDate(todayYmd);
+
+        if (datePicker) {
+            datePicker.value = todayYmd;
+            datePicker.addEventListener("change", () => {
+                const v = datePicker.value;
+                if (!v) return;
+                setActiveDate(v);
+            });
+        }
+        if (prevDayBtn) prevDayBtn.addEventListener("click", () => setActiveDate(addDays(activeDate, -1)));
+        if (nextDayBtn) nextDayBtn.addEventListener("click", () => setActiveDate(addDays(activeDate, 1)));
+        if (todayBtn) todayBtn.addEventListener("click", () => setActiveDate(todayYmd));
+
+        // enable drag for initial TIME PLAN cells (after first render)
+        Array.from(document.querySelectorAll('[data-section="time"]')).forEach(enableDragForTimeCell);
+
+        updateNowHighlight();
+        window.setInterval(updateNowHighlight, 60 * 1000);
+    })();
+</script>
